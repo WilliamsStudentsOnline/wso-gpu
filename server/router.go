@@ -34,7 +34,7 @@ func SetupRouter(cfg *config.Config, model *llm.Client, log *zap.SugaredLogger) 
 
 	r.GET("/health", healthCheck(model))
 
-	api := r.Group("/api/v1", allowIPs(prefixes), requireToken(cfg.Token), requestTimeout(cfg.RequestTimeout))
+	api := r.Group("/api/v1", allowIPs(prefixes), requireToken(cfg.Secrets.Token), requestTimeout(cfg.RequestTimeout))
 	diningService.SetupRouter(api.Group("/dining"), cfg, model, log.Named("dining"))
 
 	r.NoRoute(func(c *gin.Context) {

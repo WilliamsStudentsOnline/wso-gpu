@@ -6,3 +6,4 @@ bin/
 .env
 *.gguf
 wso-gpu_linux
+config/secrets.yaml

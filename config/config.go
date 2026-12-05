@@ -18,8 +18,9 @@ type Config struct {
 	Host string `yaml:"host" envconfig:"host"`
 	Port int    `yaml:"port" envconfig:"port"`
 
-	// bearer token from wso-go
-	Token string `yaml:"token" envconfig:"token"`
+	SecretsFile string   `yaml:"secrets_file" envconfig:"secrets_file"`
+	Secrets     *Secrets `yaml:"-" envconfig:"-"`
+
 	// IPs or CIDRs; empty allows all
 	AllowedIPs []string `yaml:"allowed_ips" envconfig:"allowed_ips"`
 
@@ -56,20 +57,18 @@ func (c *Config) Prefixes() ([]netip.Prefix, error) {
 // WSO_GPU_* env vars override the YAML file
 func LoadConfig(path string) (*Config, error) {
 	cfg := &Config{Host: "127.0.0.1", Port: 8090, OllamaURL: "http://127.0.0.1:11434", RequestTimeout: 5 * time.Minute, DiningModel: "qwen3.5:4b-q4_K_M"}
-	if path != "" {
-		f, err := os.Open(path)
-		if err != nil {
-			return nil, err
-		}
-		defer f.Close()
-		if err := yaml.NewDecoder(f).Decode(cfg); err != nil {
-			return nil, fmt.Errorf("%s: %w", path, err)
-		}
+	if err := decodeFile(path, cfg); err != nil {
+		return nil, err
 	}
 	if err := envconfig.Process("wso_gpu", cfg); err != nil {
 		return nil, err
 	}
-	if !cfg.IsDevelopment() && cfg.Token == "" {
+	secrets, err := LoadSecrets(cfg.SecretsFile)
+	if err != nil {
+		return nil, err
+	}
+	cfg.Secrets = secrets
+	if !cfg.IsDevelopment() && cfg.Secrets.Token == "" {
 		return nil, errors.New("token is required outside development")
 	}
 	if _, err := cfg.Prefixes(); err != nil {
@@ -90,4 +89,19 @@ func NewLogger(cfg *Config) (*zap.SugaredLogger, error) {
 		return nil, err
 	}
 	return l.Named("wso-gpu").Sugar(), nil
+}
+
+func decodeFile(path string, out any) error {
+	if path == "" {
+		return nil
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if err := yaml.NewDecoder(f).Decode(out); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	return nil
 }
