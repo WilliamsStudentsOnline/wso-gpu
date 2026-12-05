@@ -19,19 +19,19 @@ func items(names ...string) Course {
 	return c
 }
 
-func TestSelectFiltersHallsStationsAndStaples(t *testing.T) {
+func TestSelectFiltersHallsMealsAndStations(t *testing.T) {
 	menu := Menu{Vendors: map[string]Vendor{
 		"driscoll": {Meals: map[string]Meal{
 			"dinner": {Courses: map[string]Course{
 				"Entrees":    items("Halal Jerk Chicken", "Spicy Coconut Tofu"),
-				"Sides":      items("Sweet Potato Fries", "Cooked White Rice V", "MPK Diced Honeydew"),
+				"Sides":      items("Sweet Potato Fries", "Cooked White Rice V"),
 				"Bakeshop":   items("Tres Leches Cake"),
 				"Extra Zone": items("Cooked Penne Pasta"),
 			}},
 		}},
 		"whitmans": {Meals: map[string]Meal{
 			"late-night": {Courses: map[string]Course{"LN Grill": items("Hot Dogs")}},
-			"breakfast":  {Courses: map[string]Course{"Main Line": items("Scrambled Eggs", "Halal Chicken Sausage")}},
+			"breakfast":  {Courses: map[string]Course{"Waffle Station": items("Ranch Dressing")}},
 		}},
 		"lees-snack-bar": {Meals: map[string]Meal{
 			"lunch": {Courses: map[string]Course{"Sides": items("Curly Fries")}},
@@ -42,7 +42,7 @@ func TestSelectFiltersHallsStationsAndStaples(t *testing.T) {
 		Hall:  "driscoll",
 		Meal:  "dinner",
 		Mains: []string{"Halal Jerk Chicken", "Spicy Coconut Tofu"},
-		Sides: []string{"Sweet Potato Fries"},
+		Sides: []string{"Sweet Potato Fries", "Cooked White Rice"},
 	}}, Select(menu))
 }
 
@@ -70,37 +70,37 @@ var sel = Selection{
 	Mains: []string{"Strawberry Pancakes", "Egg McWilliams", "Smothered Beef & Pork Umami Burgers"},
 }
 
-func TestSummarizeAcceptsShortMenuWords(t *testing.T) {
-	c, seen := fakeOllama(t, "Umami Burger & Pancakes.")
+func TestSummarizeAcceptsMenuWordsAndClips(t *testing.T) {
+	c, seen := fakeOllama(t, "Umami Burger, Strawb Pancakes.")
 	got, err := Summarizer{LLM: c}.Summarize(context.Background(), sel)
 	assert.NoError(t, err)
-	assert.Equal(t, "Umami Burger & Pancakes", got)
+	assert.Equal(t, "Umami Burger, Strawb Pancakes", got)
 	assert.Len(t, *seen, 1)
 }
 
 func TestSummarizeRetriesTruncatedWord(t *testing.T) {
-	c, seen := fakeOllama(t, "Pancakes & Egg McM", "Pancakes & Egg McWilliams")
+	c, seen := fakeOllama(t, "Pancakes, Egg McM", "Pancakes, Egg McWilliams")
 	got, err := Summarizer{LLM: c}.Summarize(context.Background(), sel)
 	assert.NoError(t, err)
-	assert.Equal(t, "Pancakes & Egg McWilliams", got)
+	assert.Equal(t, "Pancakes, Egg McWilliams", got)
 	assert.Contains(t, (*seen)[1][3].Content, `"mcm"`)
 }
 
 func TestSummarizeFailsWhenRetryStillInvented(t *testing.T) {
-	c, _ := fakeOllama(t, "Pancakes & Egg McM", "Pancakes & Egg Mc")
+	c, _ := fakeOllama(t, "Pancakes, Egg McM", "Fluffy Pancakes")
 	_, err := Summarizer{LLM: c}.Summarize(context.Background(), sel)
 	assert.Error(t, err)
 }
 
 func TestSummarizeKeepsShorterOfLongRetry(t *testing.T) {
-	long := "Strawberry Pancakes & Smothered Beef Umami Burgers"
-	c, _ := fakeOllama(t, long, "Strawberry Pancakes & Egg McWilliams & Umami Burgers")
+	long := "Strawberry Pancakes, Smothered Beef Umami Burgers"
+	c, _ := fakeOllama(t, long, "Strawberry Pancakes, Egg McWilliams, Umami Burgers")
 	got, err := Summarizer{LLM: c}.Summarize(context.Background(), sel)
 	assert.NoError(t, err)
 	assert.Equal(t, long, got)
 
-	c, _ = fakeOllama(t, long, "Pancakes & Umami Burgers")
+	c, _ = fakeOllama(t, long, "Pancakes, Umami Burgers")
 	got, err = Summarizer{LLM: c}.Summarize(context.Background(), sel)
 	assert.NoError(t, err)
-	assert.Equal(t, "Pancakes & Umami Burgers", got)
+	assert.Equal(t, "Pancakes, Umami Burgers", got)
 }

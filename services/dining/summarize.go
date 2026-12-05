@@ -17,23 +17,23 @@ const retryLength = 40
 const systemPrompt = `You write the one-line dining hall menu summary shown in a narrow table cell on a college website.
 
 Rules:
-- Aim for about 25 characters; never more than 40.
-- Name at most two dishes, mains first. Use a side only if there is just one main.
+- Aim for about 25 characters, at most 40.
+- Name at most three dishes; two will often suffice. Prioritize mains over sides.
 - Keep qualifiers that matter to diners exactly as written: Halal, Kosher, Vegan, Gluten-Free.
 - Shorten dish names to what a student would call them; drop cooking details, sauces, and "w/" add-ons.
-- Join the two dishes with " & ".
+- Join dishes with commas.
 - Shorten by dropping words, never by cutting a word off or abbreviating it.
 - Use only dishes from the list. No extra words, no trailing period.
 
 Examples:
 Mains: Halal Caribbean Style Jerk Chicken Thighs; BBQ Pulled Pork Sandwich w/ Coleslaw; Eggplant Steak w/ Charred Vegetable Demi Glace; Spicy Coconut Tofu
-Summary: Halal Jerk Chicken & BBQ Pulled Pork
+Summary: Halal Jerk Chicken, BBQ Pulled Pork
 
 Mains: Skiers French Toast; Vegetable Frittata; Fried Tater Tots
-Summary: French Toast & Veggie Frittata
+Summary: French Toast, Veggie Frittata, Tots
 
 Mains: Halal Chipotle Shredded Chicken; Pork Carnitas; Loaded Veggie Scramble
-Summary: Halal Chipotle Chicken & Carnitas`
+Summary: Halal Chipotle Chicken, Carnitas`
 
 var schema = json.RawMessage(`{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}`)
 
@@ -59,7 +59,7 @@ func userPrompt(s Selection) string {
 var extraWords = map[string]bool{"veggie": true}
 
 // Summarize returns one short line for a hall's meal, retrying once if it runs long
-// or uses a word not on the menu (usually a truncation like "McM")
+// or uses a word not on the menu (an invented word or a stub like "McM")
 func (z Summarizer) Summarize(ctx context.Context, s Selection) (string, error) {
 	msgs := []llm.Message{
 		{Role: "system", Content: systemPrompt},
@@ -99,11 +99,24 @@ func unknownWords(summary string, s Selection) []string {
 	}
 	var bad []string
 	for _, w := range words(summary) {
-		if !known[w] && !extraWords[w] {
+		if !known[w] && !extraWords[w] && !startsKnown(w, known) {
 			bad = append(bad, w)
 		}
 	}
 	return bad
+}
+
+// startsKnown allows clipped words like "Parm" but not stubs like "Med" or "McM"
+func startsKnown(w string, known map[string]bool) bool {
+	if len(w) < 4 {
+		return false
+	}
+	for k := range known {
+		if strings.HasPrefix(k, w) {
+			return true
+		}
+	}
+	return false
 }
 
 // words lowercases and splits s, folding plurals so "Burgers" matches "Burger"

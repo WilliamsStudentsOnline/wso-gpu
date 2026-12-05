@@ -50,37 +50,6 @@ var sideStations = map[string]bool{
 	"GF Line":     true,
 }
 
-// Items served at nearly every meal of their kind, from Nov-Dec 2026 menus
-var staples = map[string]bool{
-	"Scrambled Eggs":                   true,
-	"Homefries":                        true,
-	"Breakfast Oatmeal":                true,
-	"Apple Compote":                    true,
-	"Blueberry Compote":                true,
-	"Clean Garden Salad":               true,
-	"Clean Maple Balsamic Vinaigrette": true,
-	"Clean Citrus Dressing":            true,
-	"CLEAN Sauteed Greens":             true,
-	"Cooked White Rice":                true,
-	"Cooked Jasmine Rice":              true,
-	"Cooked Brown Rice":                true,
-	"Steamed Broccoli":                 true,
-	"Little Leaf Lettuce":              true,
-	"Diced Tomato":                     true,
-	"Sliced Mushrooms":                 true,
-	"Halal Chicken Sausage":            true,
-	"Halal Beef Bacon Strips":          true,
-	"Pork Sausage Breakfast Patty":     true,
-	"Pork Sausage Patty":               true,
-	"Pork Bacon Layout Strips":         true,
-	"Sliced Pork Bacon":                true,
-	"CLEAN Pork Bacon Strips":          true,
-	"CLEAN Pork Sausage Patty":         true,
-	"Chia Pudding":                     true,
-	"Fresh Mixed Apples":               true,
-	"Fresh Banana":                     true,
-}
-
 // Selection is what the model sees for one hall's meal
 type Selection struct {
 	Hall  string
@@ -89,7 +58,7 @@ type Selection struct {
 	Sides []string
 }
 
-// Select picks summarizable meals and their non-staple dishes, sorted by hall then meal
+// Select picks summarizable meals and their dishes, sorted by hall then meal
 func Select(m Menu) []Selection {
 	var out []Selection
 	for hall, v := range m.Vendors {
@@ -110,7 +79,7 @@ func Select(m Menu) []Selection {
 				}
 				for _, it := range ml.Courses[station].Items {
 					name := cleanName(it.Name)
-					if name != "" && !staples[name] && !strings.HasPrefix(name, "MPK ") && !contains(s.Mains, name) && !contains(s.Sides, name) {
+					if name != "" && !contains(s.Mains, name) && !contains(s.Sides, name) {
 						*dst = append(*dst, name)
 					}
 				}
