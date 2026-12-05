@@ -51,7 +51,6 @@ func TestCleanName(t *testing.T) {
 	assert.Equal(t, "Steamed Corn", cleanName("Steamed Corn V"))
 }
 
-// fakeOllama replies with each summary in turn and records the prompts it saw
 func fakeOllama(t *testing.T, replies ...string) (*llm.Client, *[][]llm.Message) {
 	var seen [][]llm.Message
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

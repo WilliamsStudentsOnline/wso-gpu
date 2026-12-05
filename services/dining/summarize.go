@@ -11,7 +11,7 @@ import (
 	"github.com/WilliamsStudentsOnline/wso-gpu/lib/llm"
 )
 
-// Past this many characters, ask once more for a shorter summary
+// retry once past this length
 const retryLength = 40
 
 const systemPrompt = `You write the one-line dining hall menu summary shown in a narrow table cell on a college website.
@@ -55,11 +55,9 @@ func userPrompt(s Selection) string {
 	return b.String()
 }
 
-// Words a summary may use beyond those in the menu
+// allowed beyond menu words
 var extraWords = map[string]bool{"veggie": true}
 
-// Summarize returns one short line for a hall's meal, retrying once if it runs long
-// or uses a word not on the menu (an invented word or a stub like "McM")
 func (z Summarizer) Summarize(ctx context.Context, s Selection) (string, error) {
 	msgs := []llm.Message{
 		{Role: "system", Content: systemPrompt},
@@ -106,7 +104,7 @@ func unknownWords(summary string, s Selection) []string {
 	return bad
 }
 
-// startsKnown allows clipped words like "Parm" but not stubs like "Med" or "McM"
+// allow clips (e.g. "Parm") but not stubs (e.g. "Med", "McM")
 func startsKnown(w string, known map[string]bool) bool {
 	if len(w) < 4 {
 		return false
@@ -119,7 +117,7 @@ func startsKnown(w string, known map[string]bool) bool {
 	return false
 }
 
-// words lowercases and splits s, folding plurals so "Burgers" matches "Burger"
+// lowercased, plurals folded (e.g. "Burgers" -> "burger")
 func words(s string) []string {
 	ws := strings.FieldsFunc(strings.ToLower(s), func(r rune) bool {
 		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
@@ -139,7 +137,7 @@ func (z Summarizer) ask(ctx context.Context, msgs []llm.Message) (string, error)
 		Messages: msgs,
 		Format:   schema,
 		Think:    &think,
-		// Prompts are under 1k tokens; a small context keeps the model on a 6GB GPU
+		// prompts stay under 1k tokens
 		Options: map[string]any{"temperature": 0.2, "num_predict": 64, "num_ctx": 2048},
 	})
 	if err != nil {
@@ -152,7 +150,7 @@ func (z Summarizer) ask(ctx context.Context, msgs []llm.Message) (string, error)
 	return summary, nil
 }
 
-// parseReply reads {"summary": ...}, or plain text from Ollama builds that ignore format
+// older Ollama ignores format and replies in plain text
 func parseReply(content string) string {
 	var out struct {
 		Summary string `json:"summary"`

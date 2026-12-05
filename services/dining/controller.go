@@ -20,11 +20,10 @@ type Controller struct {
 
 type SummariesResponse struct {
 	Model string `json:"model"`
-	// hall -> meal -> summary; meals that failed are left out
+	// hall -> meal -> summary (failed meals omitted)
 	Summaries map[string]map[string]string `json:"summaries"`
 }
 
-// Summaries takes a dining.json menu and returns a short summary per hall and meal
 func (ctl *Controller) Summaries(c *gin.Context) {
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxMenuBytes)
 	var menu Menu

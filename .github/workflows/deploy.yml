@@ -4,6 +4,11 @@ on:
     branches:
       - master
 
+env:
+  GOCACHE: /var/lib/github-runner/.cache/go-build
+  GOPATH: /var/lib/github-runner/go
+  GOMODCACHE: /var/lib/github-runner/go/pkg/mod
+
 jobs:
   deploy:
     name: Deploy to wso-gpu

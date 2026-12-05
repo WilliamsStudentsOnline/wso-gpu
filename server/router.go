@@ -21,7 +21,7 @@ func SetupRouter(cfg *config.Config, model *llm.Client, log *zap.SugaredLogger) 
 		gin.SetMode(gin.ReleaseMode)
 	}
 	r := gin.New()
-	// No proxy in front: ClientIP must be the real peer, never a header
+	// direct peer IP only
 	if err := r.SetTrustedProxies(nil); err != nil {
 		return nil, err
 	}

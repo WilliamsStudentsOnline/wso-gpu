@@ -1,4 +1,3 @@
-// Package llm talks to the local Ollama server, one generation at a time
 package llm
 
 import (
@@ -20,7 +19,7 @@ type Message struct {
 type ChatRequest struct {
 	Model    string    `json:"model"`
 	Messages []Message `json:"messages"`
-	// JSON schema (or "json") constraining the reply
+	// JSON schema or "json"
 	Format  json.RawMessage `json:"format,omitempty"`
 	Options map[string]any  `json:"options,omitempty"`
 	Think   *bool           `json:"think,omitempty"`
@@ -34,7 +33,7 @@ type ChatResponse struct {
 type Client struct {
 	base string
 	http *http.Client
-	// Capacity 1: the 6GB GPU holds one model, so generations queue here
+	// one generation at a time (6GB GPU)
 	slot chan struct{}
 }
 
@@ -46,7 +45,6 @@ func New(baseURL string) *Client {
 	}
 }
 
-// Chat waits for the GPU, then runs one non-streaming chat completion
 func (c *Client) Chat(ctx context.Context, req ChatRequest) (ChatResponse, error) {
 	select {
 	case c.slot <- struct{}{}:
@@ -72,7 +70,7 @@ func (c *Client) Chat(ctx context.Context, req ChatRequest) (ChatResponse, error
 	return ChatResponse{Content: out.Message.Content, Duration: time.Duration(out.TotalDuration)}, nil
 }
 
-// Models lists locally pulled model names; doubles as a liveness check
+// also the liveness check
 func (c *Client) Models(ctx context.Context) ([]string, error) {
 	var out struct {
 		Models []struct {

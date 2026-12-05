@@ -1,7 +1,7 @@
 .PHONY: build build-linux run-dev fmt test
-export GOCACHE := $(CURDIR)/.cache/go-build
-export GOPATH := $(CURDIR)/.cache/go
-export GOMODCACHE := $(CURDIR)/.cache/go-mod
+export GOCACHE ?= $(CURDIR)/.cache/go-build
+export GOPATH ?= $(CURDIR)/.cache/go
+export GOMODCACHE ?= $(CURDIR)/.cache/go-mod
 export GOTOOLCHAIN := local
 
 build:

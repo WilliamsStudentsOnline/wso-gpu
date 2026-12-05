@@ -18,9 +18,9 @@ type Config struct {
 	Host string `yaml:"host" envconfig:"host"`
 	Port int    `yaml:"port" envconfig:"port"`
 
-	// Shared secret wso-go sends as a Bearer token; env-only in production
+	// bearer token from wso-go
 	Token string `yaml:"token" envconfig:"token"`
-	// CIDRs or bare IPs allowed to call /api; empty allows any caller
+	// IPs or CIDRs; empty allows all
 	AllowedIPs []string `yaml:"allowed_ips" envconfig:"allowed_ips"`
 
 	OllamaURL      string        `yaml:"ollama_url" envconfig:"ollama_url"`
@@ -33,7 +33,6 @@ func (c *Config) IsDevelopment() bool { return c.Env == "development" }
 
 func (c *Config) Addr() string { return fmt.Sprintf("%s:%d", c.Host, c.Port) }
 
-// Prefixes parses AllowedIPs, widening bare addresses to single-host prefixes
 func (c *Config) Prefixes() ([]netip.Prefix, error) {
 	out := make([]netip.Prefix, 0, len(c.AllowedIPs))
 	for _, s := range c.AllowedIPs {
@@ -54,7 +53,7 @@ func (c *Config) Prefixes() ([]netip.Prefix, error) {
 	return out, nil
 }
 
-// LoadConfig reads the YAML file (if any), then lets WSO_GPU_* env vars override it
+// WSO_GPU_* env vars override the YAML file
 func LoadConfig(path string) (*Config, error) {
 	cfg := &Config{Host: "127.0.0.1", Port: 8090, OllamaURL: "http://127.0.0.1:11434", RequestTimeout: 5 * time.Minute, DiningModel: "qwen3.5:4b-q4_K_M"}
 	if path != "" {

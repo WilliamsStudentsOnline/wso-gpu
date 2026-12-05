@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Menu mirrors wso-go's dining.json (and its dated menus/*.json snapshots)
+// wso-go dining.json shape
 type Menu struct {
 	Vendors map[string]Vendor `json:"vendors"`
 }
@@ -29,12 +29,11 @@ type Item struct {
 	Name string `json:"name"`
 }
 
-// Halls shown on the homepage dining table
+// halls on the homepage dining table
 var halls = map[string]bool{"driscoll": true, "mission": true, "whitmans": true}
 
 var skippedMeals = map[string]bool{"late-night": true}
 
-// Stations that carry the meal's main dishes
 var mainStations = map[string]bool{
 	"Entrees":       true,
 	"Main Line":     true,
@@ -42,7 +41,6 @@ var mainStations = map[string]bool{
 	"Grill":         true,
 }
 
-// Stations whose dishes change day to day but aren't the headline
 var sideStations = map[string]bool{
 	"Sides":       true,
 	"Soups":       true,
@@ -50,7 +48,6 @@ var sideStations = map[string]bool{
 	"GF Line":     true,
 }
 
-// Selection is what the model sees for one hall's meal
 type Selection struct {
 	Hall  string
 	Meal  string
@@ -58,7 +55,6 @@ type Selection struct {
 	Sides []string
 }
 
-// Select picks summarizable meals and their dishes, sorted by hall then meal
 func Select(m Menu) []Selection {
 	var out []Selection
 	for hall, v := range m.Vendors {
@@ -98,7 +94,7 @@ func Select(m Menu) []Selection {
 	return out
 }
 
-// cleanName drops menu-system noise: stray quotes and a trailing " V" vegan marker
+// strip stray quotes and trailing " V" vegan marker
 func cleanName(s string) string {
 	s = strings.Trim(strings.TrimSpace(s), "`'\"")
 	s = strings.TrimSuffix(s, " V")
