@@ -1,0 +1,92 @@
+package config
+
+import (
+	"errors"
+	"fmt"
+	"net/netip"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/kelseyhightower/envconfig"
+	"go.uber.org/zap"
+	"gopkg.in/yaml.v2"
+)
+
+type Config struct {
+	Env  string `yaml:"env" envconfig:"env"`
+	Host string `yaml:"host" envconfig:"host"`
+	Port int    `yaml:"port" envconfig:"port"`
+
+	// Shared secret wso-go sends as a Bearer token; env-only in production
+	Token string `yaml:"token" envconfig:"token"`
+	// CIDRs or bare IPs allowed to call /api; empty allows any caller
+	AllowedIPs []string `yaml:"allowed_ips" envconfig:"allowed_ips"`
+
+	OllamaURL      string        `yaml:"ollama_url" envconfig:"ollama_url"`
+	RequestTimeout time.Duration `yaml:"request_timeout" envconfig:"request_timeout"`
+}
+
+func (c *Config) IsDevelopment() bool { return c.Env == "development" }
+
+func (c *Config) Addr() string { return fmt.Sprintf("%s:%d", c.Host, c.Port) }
+
+// Prefixes parses AllowedIPs, widening bare addresses to single-host prefixes
+func (c *Config) Prefixes() ([]netip.Prefix, error) {
+	out := make([]netip.Prefix, 0, len(c.AllowedIPs))
+	for _, s := range c.AllowedIPs {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			continue
+		}
+		if p, err := netip.ParsePrefix(s); err == nil {
+			out = append(out, p.Masked())
+			continue
+		}
+		a, err := netip.ParseAddr(s)
+		if err != nil {
+			return nil, fmt.Errorf("allowed_ips: %q is not an IP or CIDR", s)
+		}
+		out = append(out, netip.PrefixFrom(a.Unmap(), a.Unmap().BitLen()))
+	}
+	return out, nil
+}
+
+// LoadConfig reads the YAML file (if any), then lets WSO_GPU_* env vars override it
+func LoadConfig(path string) (*Config, error) {
+	cfg := &Config{Host: "127.0.0.1", Port: 8090, OllamaURL: "http://127.0.0.1:11434", RequestTimeout: 5 * time.Minute}
+	if path != "" {
+		f, err := os.Open(path)
+		if err != nil {
+			return nil, err
+		}
+		defer f.Close()
+		if err := yaml.NewDecoder(f).Decode(cfg); err != nil {
+			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+	}
+	if err := envconfig.Process("wso_gpu", cfg); err != nil {
+		return nil, err
+	}
+	if !cfg.IsDevelopment() && cfg.Token == "" {
+		return nil, errors.New("token is required outside development")
+	}
+	if _, err := cfg.Prefixes(); err != nil {
+		return nil, err
+	}
+	return cfg, nil
+}
+
+func NewLogger(cfg *Config) (*zap.SugaredLogger, error) {
+	var l *zap.Logger
+	var err error
+	if cfg.IsDevelopment() {
+		l, err = zap.NewDevelopment()
+	} else {
+		l, err = zap.NewProduction()
+	}
+	if err != nil {
+		return nil, err
+	}
+	return l.Named("wso-gpu").Sugar(), nil
+}

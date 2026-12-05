@@ -5,3 +5,4 @@ bin/
 *.pdf
 .env
 *.gguf
+wso-gpu_linux
