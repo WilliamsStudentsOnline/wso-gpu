@@ -2,16 +2,7 @@
 
 Server running on our GPU machine. Powers LLM- and embedding model-based services called from our Go boxes (prod, dev).
 
-Only wso-go calls it, from `wso` and `wso-dev`. Each service is a package under `services/` with its own route group, all served by one binary that mirrors wso-go's layout (`server/`, `config/`, `services/`).
-
-## Services
-
-| Route | Input | Output |
-| --- | --- | --- |
-| `POST /api/v1/dining/summaries` | `dining.json` | `{"summaries": {hall: {meal: summary}}}` |
-| `GET /health` | | `{"ok": true, "ollama": true}` |
-
-Dining summaries cover the homepage halls (Driscoll, Mission, Whitman's), skip late night, and drop condiment, bakeshop, and salad-bar stations. A meal whose summary fails is left out, and wso-go shows the full menu instead.
+Each service is a package under `services/` with its own route group, all served by one binary.
 
 ## Local development
 
@@ -22,7 +13,7 @@ make run-dev
 curl -X POST localhost:8090/api/v1/dining/summaries --data-binary @dining.json
 ```
 
-Development mode needs no token. `make test` runs the unit tests (no model needed).
+Development mode needs no token. `make test` runs unit tests (no model needed).
 
 ## Adding a service
 
@@ -31,15 +22,6 @@ Development mode needs no token. `make test` runs the unit tests (no model neede
 3. Put its model name in config
 
 All model calls share one queue in `lib/llm`, so only one generation runs on the GPU at a time.
-
-## Deploying
-
-Merging to `master` runs `.github/workflows/deploy.yml` on the box's self-hosted runner: test, build, install to `/opt/wso-gpu`, restart the `wso-gpu` systemd unit, then hit `/health`.
-
-- Config: `deploy/production.yaml` (copied on each deploy)
-- Secrets: `/etc/wso-gpu/secrets.yaml` on the box (`token:` for wso-go's bearer token), never in the repo
-- Unit: `deploy/wso-gpu.service`, installed by hand into `/etc/systemd/system/`
-- Logs: `journalctl -u wso-gpu`
 
 ## The box
 
