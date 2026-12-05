@@ -3,3 +3,4 @@ host: 127.0.0.1
 port: 8090
 ollama_url: http://127.0.0.1:11434
 request_timeout: 5m
+dining_model: qwen3.5:4b-q4_K_M

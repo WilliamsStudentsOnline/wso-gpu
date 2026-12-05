@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"crypto/subtle"
 	"errors"
 	"net/http"
@@ -52,5 +53,14 @@ func requireToken(token string) gin.HandlerFunc {
 		if !ok || subtle.ConstantTimeCompare([]byte(got), []byte(token)) != 1 {
 			services.Base.RespondError(c, http.StatusUnauthorized, errors.New("unauthorized"))
 		}
+	}
+}
+
+func requestTimeout(d time.Duration) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		ctx, cancel := context.WithTimeout(c.Request.Context(), d)
+		defer cancel()
+		c.Request = c.Request.WithContext(ctx)
+		c.Next()
 	}
 }

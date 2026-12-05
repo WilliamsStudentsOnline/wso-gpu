@@ -25,6 +25,8 @@ type Config struct {
 
 	OllamaURL      string        `yaml:"ollama_url" envconfig:"ollama_url"`
 	RequestTimeout time.Duration `yaml:"request_timeout" envconfig:"request_timeout"`
+
+	DiningModel string `yaml:"dining_model" envconfig:"dining_model"`
 }
 
 func (c *Config) IsDevelopment() bool { return c.Env == "development" }
@@ -54,7 +56,7 @@ func (c *Config) Prefixes() ([]netip.Prefix, error) {
 
 // LoadConfig reads the YAML file (if any), then lets WSO_GPU_* env vars override it
 func LoadConfig(path string) (*Config, error) {
-	cfg := &Config{Host: "127.0.0.1", Port: 8090, OllamaURL: "http://127.0.0.1:11434", RequestTimeout: 5 * time.Minute}
+	cfg := &Config{Host: "127.0.0.1", Port: 8090, OllamaURL: "http://127.0.0.1:11434", RequestTimeout: 5 * time.Minute, DiningModel: "qwen3.5:4b-q4_K_M"}
 	if path != "" {
 		f, err := os.Open(path)
 		if err != nil {

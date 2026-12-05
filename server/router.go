@@ -11,6 +11,9 @@ import (
 	"github.com/WilliamsStudentsOnline/wso-gpu/services"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
+
+	// Services
+	diningService "github.com/WilliamsStudentsOnline/wso-gpu/services/dining"
 )
 
 func SetupRouter(cfg *config.Config, model *llm.Client, log *zap.SugaredLogger) (*gin.Engine, error) {
@@ -31,8 +34,8 @@ func SetupRouter(cfg *config.Config, model *llm.Client, log *zap.SugaredLogger) 
 
 	r.GET("/health", healthCheck(model))
 
-	api := r.Group("/api/v1", allowIPs(prefixes), requireToken(cfg.Token))
-	_ = api
+	api := r.Group("/api/v1", allowIPs(prefixes), requireToken(cfg.Token), requestTimeout(cfg.RequestTimeout))
+	diningService.SetupRouter(api.Group("/dining"), cfg, model, log.Named("dining"))
 
 	r.NoRoute(func(c *gin.Context) {
 		services.Base.RespondError(c, http.StatusNotFound, errors.New("not found"))
