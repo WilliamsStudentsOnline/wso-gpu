@@ -23,6 +23,7 @@ Rules:
 - Shorten dish names to what a student would call them; drop cooking details, sauces, and "w/" add-ons.
 - Join dishes with commas.
 - Shorten by dropping words, never by cutting a word off or abbreviating it.
+- Name specific dishes (e.g. "Corn Chowder", "Lentil Soup"), never a bare category like "Soups".
 - Use only dishes from the list. No extra words, no trailing period.
 
 Examples:
