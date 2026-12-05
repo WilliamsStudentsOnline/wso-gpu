@@ -30,7 +30,13 @@ type Item struct {
 }
 
 // halls on the homepage dining table
-var halls = map[string]bool{"driscoll": true, "mission": true, "whitmans": true}
+var halls = map[string]bool{
+	"driscoll":   true,
+	"mission":    true,
+	"whitmans":   true,
+	"eco-cafe":   true,
+	"t-bar-cafe": true,
+}
 
 var skippedMeals = map[string]bool{"late-night": true}
 
@@ -39,6 +45,8 @@ var mainStations = map[string]bool{
 	"Main Line":     true,
 	"Daily Special": true,
 	"Grill":         true,
+	// T-Bar daily special
+	"Hot Line Special": true,
 }
 
 var sideStations = map[string]bool{
@@ -94,10 +102,12 @@ func Select(m Menu) []Selection {
 	return out
 }
 
-// strip stray quotes and trailing " V" vegan marker
+// strip stray quotes and kitchen suffixes (e.g. " V", " RTE", "Cafe Soup")
 func cleanName(s string) string {
 	s = strings.Trim(strings.TrimSpace(s), "`'\"")
 	s = strings.TrimSuffix(s, " V")
+	s = strings.TrimSuffix(s, " RTE")
+	s = strings.Replace(s, " Cafe Soup", " Soup", 1)
 	return strings.Join(strings.Fields(s), " ")
 }
 

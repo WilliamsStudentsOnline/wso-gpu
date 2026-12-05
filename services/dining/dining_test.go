@@ -33,6 +33,13 @@ func TestSelectFiltersHallsMealsAndStations(t *testing.T) {
 			"late-night": {Courses: map[string]Course{"LN Grill": items("Hot Dogs")}},
 			"breakfast":  {Courses: map[string]Course{"Waffle Station": items("Ranch Dressing")}},
 		}},
+		"t-bar-cafe": {Meals: map[string]Meal{
+			"lunch": {Courses: map[string]Course{
+				"Hot Line Special": items("Beef Meatloaf"),
+				"Soups":            items("Chicken Noodle Cafe Soup"),
+				"Sandwich":         items("Turkey on Wheatberry"),
+			}},
+		}},
 		"lees-snack-bar": {Meals: map[string]Meal{
 			"lunch": {Courses: map[string]Course{"Sides": items("Curly Fries")}},
 		}},
@@ -43,12 +50,19 @@ func TestSelectFiltersHallsMealsAndStations(t *testing.T) {
 		Meal:  "dinner",
 		Mains: []string{"Halal Jerk Chicken", "Spicy Coconut Tofu"},
 		Sides: []string{"Sweet Potato Fries", "Cooked White Rice"},
+	}, {
+		Hall:  "t-bar-cafe",
+		Meal:  "lunch",
+		Mains: []string{"Beef Meatloaf"},
+		Sides: []string{"Chicken Noodle Soup"},
 	}}, Select(menu))
 }
 
 func TestCleanName(t *testing.T) {
 	assert.Equal(t, "Chili Crisp Hummus", cleanName(" Chili Crisp  Hummus` "))
 	assert.Equal(t, "Steamed Corn", cleanName("Steamed Corn V"))
+	assert.Equal(t, "Mac & Cheese", cleanName("Mac & Cheese RTE"))
+	assert.Equal(t, "Corn Chowder Soup", cleanName("Corn Chowder Cafe Soup"))
 }
 
 func fakeOllama(t *testing.T, replies ...string) (*llm.Client, *[][]llm.Message) {
