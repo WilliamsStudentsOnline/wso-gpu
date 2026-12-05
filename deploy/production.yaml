@@ -1,6 +1,7 @@
 env: production
 host: 0.0.0.0
 port: 8090
+secrets_file: /etc/wso-gpu/secrets.yaml
 # wso.williams.edu, wso-dev.williams.edu
 allowed_ips:
   - 137.165.30.30

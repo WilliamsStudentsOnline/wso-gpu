@@ -7,7 +7,6 @@ Wants=network-online.target ollama.service
 User=wso-gpu
 Group=wso-gpu
 WorkingDirectory=/opt/wso-gpu
-EnvironmentFile=/etc/wso-gpu/env
 ExecStart=/opt/wso-gpu/wso-gpu_linux -config /opt/wso-gpu/production.yaml
 Restart=on-failure
 RestartSec=5
