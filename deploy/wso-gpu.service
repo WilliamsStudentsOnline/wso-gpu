@@ -1,0 +1,20 @@
+[Unit]
+Description=WSO GPU services
+After=network-online.target ollama.service
+Wants=network-online.target ollama.service
+
+[Service]
+User=wso-gpu
+Group=wso-gpu
+WorkingDirectory=/opt/wso-gpu
+EnvironmentFile=/etc/wso-gpu/env
+ExecStart=/opt/wso-gpu/wso-gpu_linux -config /opt/wso-gpu/production.yaml
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

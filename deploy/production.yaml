@@ -1,0 +1,10 @@
+env: production
+host: 0.0.0.0
+port: 8090
+# wso.williams.edu, wso-dev.williams.edu
+allowed_ips:
+  - 137.165.30.30
+  - 137.165.30.31
+ollama_url: http://127.0.0.1:11434
+request_timeout: 10m
+dining_model: qwen3.5:4b-q4_K_M

@@ -1,0 +1,29 @@
+name: Deploy
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  deploy:
+    name: Deploy to wso-gpu
+    runs-on: [self-hosted, gpu]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: 'go.mod'
+          cache: false
+      - name: Test
+        run: make test
+      - name: Build
+        run: make build-linux
+      - name: Install
+        run: |
+          set -euo pipefail
+          install -m 755 wso-gpu_linux /opt/wso-gpu/wso-gpu_linux.new
+          mv -f /opt/wso-gpu/wso-gpu_linux.new /opt/wso-gpu/wso-gpu_linux
+          install -m 644 deploy/production.yaml /opt/wso-gpu/production.yaml
+          sudo systemctl restart wso-gpu
+      - name: Health check
+        run: curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:8090/health
