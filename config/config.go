@@ -8,26 +8,25 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kelseyhightower/envconfig"
 	"go.uber.org/zap"
 	"gopkg.in/yaml.v2"
 )
 
 type Config struct {
-	Env  string `yaml:"env" envconfig:"env"`
-	Host string `yaml:"host" envconfig:"host"`
-	Port int    `yaml:"port" envconfig:"port"`
+	Env  string `yaml:"env"`
+	Host string `yaml:"host"`
+	Port int    `yaml:"port"`
 
-	SecretsFile string   `yaml:"secrets_file" envconfig:"secrets_file"`
-	Secrets     *Secrets `yaml:"-" envconfig:"-"`
+	SecretsFile string   `yaml:"secrets_file"`
+	Secrets     *Secrets `yaml:"-"`
 
 	// IPs or CIDRs; empty allows all
-	AllowedIPs []string `yaml:"allowed_ips" envconfig:"allowed_ips"`
+	AllowedIPs []string `yaml:"allowed_ips"`
 
-	OllamaURL      string        `yaml:"ollama_url" envconfig:"ollama_url"`
-	RequestTimeout time.Duration `yaml:"request_timeout" envconfig:"request_timeout"`
+	OllamaURL      string        `yaml:"ollama_url"`
+	RequestTimeout time.Duration `yaml:"request_timeout"`
 
-	DiningModel string `yaml:"dining_model" envconfig:"dining_model"`
+	DiningModel string `yaml:"dining_model"`
 }
 
 func (c *Config) IsDevelopment() bool { return c.Env == "development" }
@@ -54,13 +53,9 @@ func (c *Config) Prefixes() ([]netip.Prefix, error) {
 	return out, nil
 }
 
-// WSO_GPU_* env vars override the YAML file
 func LoadConfig(path string) (*Config, error) {
 	cfg := &Config{Host: "127.0.0.1", Port: 8090, OllamaURL: "http://127.0.0.1:11434", RequestTimeout: 5 * time.Minute, DiningModel: "qwen3.5:4b-q4_K_M"}
 	if err := decodeFile(path, cfg); err != nil {
-		return nil, err
-	}
-	if err := envconfig.Process("wso_gpu", cfg); err != nil {
 		return nil, err
 	}
 	secrets, err := LoadSecrets(cfg.SecretsFile)
