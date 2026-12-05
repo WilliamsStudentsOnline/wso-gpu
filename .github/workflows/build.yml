@@ -1,0 +1,23 @@
+name: Build
+on:
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  build:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: 'go.mod'
+      - name: Format
+        run: test -z "$(gofmt -l config lib server services)"
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: make test
+      - name: Build
+        run: make build-linux
