@@ -102,9 +102,10 @@ func Select(m Menu) []Selection {
 	return out
 }
 
-// strip stray quotes and kitchen suffixes (e.g. " V", " RTE", "Cafe Soup")
+// strip stray quotes and kitchen markers (e.g. "MPK ", " V", " RTE", "Cafe Soup")
 func cleanName(s string) string {
 	s = strings.Trim(strings.TrimSpace(s), "`'\"")
+	s = strings.TrimPrefix(s, "MPK ")
 	s = strings.TrimSuffix(s, " V")
 	s = strings.TrimSuffix(s, " RTE")
 	s = strings.Replace(s, " Cafe Soup", " Soup", 1)

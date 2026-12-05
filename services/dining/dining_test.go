@@ -62,6 +62,7 @@ func TestCleanName(t *testing.T) {
 	assert.Equal(t, "Chili Crisp Hummus", cleanName(" Chili Crisp  Hummus` "))
 	assert.Equal(t, "Steamed Corn", cleanName("Steamed Corn V"))
 	assert.Equal(t, "Mac & Cheese", cleanName("Mac & Cheese RTE"))
+	assert.Equal(t, "Halal Chicken Thighs", cleanName("MPK Halal Chicken Thighs"))
 	assert.Equal(t, "Corn Chowder Soup", cleanName("Corn Chowder Cafe Soup"))
 }
 
@@ -106,8 +107,8 @@ func TestSummarizeFailsWhenRetryStillInvented(t *testing.T) {
 }
 
 func TestSummarizeKeepsShorterOfLongRetry(t *testing.T) {
-	long := "Strawberry Pancakes, Smothered Beef Umami Burgers"
-	c, _ := fakeOllama(t, long, "Strawberry Pancakes, Egg McWilliams, Umami Burgers")
+	long := "Strawberry Pancakes, Smothered Beef & Pork Umami Burgers"
+	c, _ := fakeOllama(t, long, "Strawberry Pancakes, Egg McWilliams, Smothered Beef Umami Burgers")
 	got, err := Summarizer{LLM: c}.Summarize(context.Background(), sel)
 	assert.NoError(t, err)
 	assert.Equal(t, long, got)

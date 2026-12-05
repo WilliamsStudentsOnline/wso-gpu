@@ -12,15 +12,16 @@ import (
 )
 
 // retry once past this length
-const retryLength = 40
+const retryLength = 45
 
 const systemPrompt = `You write the one-line dining hall menu summary shown in a narrow table cell on a college website.
 
 Rules:
-- Aim for about 25 characters, at most 40.
-- Name at most three dishes; two will often suffice. Prioritize mains over sides.
+- Aim for about 30 characters, at most 45.
+- Name at most three dishes; two will often suffice, and use two when three would pass 45 characters. Prioritize mains over sides.
 - Keep qualifiers that matter to diners exactly as written: Halal, Kosher, Vegan, Gluten-Free.
-- Shorten dish names to what a student would call them; drop cooking details, sauces, and "w/" add-ons.
+- Keep each dish's descriptive words and format as written (e.g. "Herb Roasted", "Shredded", "Scrambled", "Vegetable", "Sandwich").
+- Drop only plating details (e.g. "Thighs", "Quarters", "Style"), sauces, and "w/" add-ons.
 - Join dishes with commas.
 - Shorten by dropping words, never by cutting a word off or abbreviating it.
 - Name specific dishes (e.g. "Corn Chowder", "Lentil Soup"), never a bare category like "Soups".
@@ -28,13 +29,13 @@ Rules:
 
 Examples:
 Mains: Halal Caribbean Style Jerk Chicken Thighs; BBQ Pulled Pork Sandwich w/ Coleslaw; Eggplant Steak w/ Charred Vegetable Demi Glace; Spicy Coconut Tofu
-Summary: Halal Jerk Chicken, BBQ Pulled Pork
+Summary: Halal Jerk Chicken, BBQ Pulled Pork Sandwich
 
 Mains: Skiers French Toast; Vegetable Frittata; Fried Tater Tots
-Summary: French Toast, Veggie Frittata, Tots
+Summary: Skiers French Toast, Vegetable Frittata
 
 Mains: Halal Chipotle Shredded Chicken; Pork Carnitas; Loaded Veggie Scramble
-Summary: Halal Chipotle Chicken, Carnitas`
+Summary: Halal Chipotle Shredded Chicken, Carnitas`
 
 var schema = json.RawMessage(`{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}`)
 
@@ -73,7 +74,7 @@ func (z Summarizer) Summarize(ctx context.Context, s Selection) (string, error) 
 	if len(bad) == 0 && n <= retryLength {
 		return first, nil
 	}
-	fix := fmt.Sprintf("That is %d characters. Make it shorter, about 25.", n)
+	fix := fmt.Sprintf("That is %d characters. Make it shorter, about 30.", n)
 	if len(bad) > 0 {
 		fix = fmt.Sprintf("%q is not a word from the menu. Use whole words from the dish names.", strings.Join(bad, " "))
 	}
