@@ -104,3 +104,8 @@ func TestSummarizeKeepsShorterOfLongRetry(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "Pancakes, Umami Burgers", got)
 }
+
+func TestParseReply(t *testing.T) {
+	assert.Equal(t, "Halal Chicken, Tofu", parseReply(`{"summary":"Halal Chicken, Tofu."}`))
+	assert.Equal(t, "Halal Chicken, Tofu", parseReply("Summary: \"Halal Chicken, Tofu\"\n\nextra"))
+}

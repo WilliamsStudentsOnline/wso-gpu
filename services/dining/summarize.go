@@ -139,20 +139,30 @@ func (z Summarizer) ask(ctx context.Context, msgs []llm.Message) (string, error)
 		Messages: msgs,
 		Format:   schema,
 		Think:    &think,
-		Options:  map[string]any{"temperature": 0.2, "num_predict": 64},
+		// Prompts are under 1k tokens; a small context keeps the model on a 6GB GPU
+		Options: map[string]any{"temperature": 0.2, "num_predict": 64, "num_ctx": 2048},
 	})
 	if err != nil {
 		return "", err
 	}
-	var out struct {
-		Summary string `json:"summary"`
-	}
-	if err := json.Unmarshal([]byte(resp.Content), &out); err != nil {
-		return "", fmt.Errorf("model reply %q: %w", resp.Content, err)
-	}
-	summary := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(out.Summary), "."))
+	summary := parseReply(resp.Content)
 	if summary == "" {
 		return "", fmt.Errorf("empty summary")
 	}
 	return summary, nil
+}
+
+// parseReply reads {"summary": ...}, or plain text from Ollama builds that ignore format
+func parseReply(content string) string {
+	var out struct {
+		Summary string `json:"summary"`
+	}
+	s := content
+	if json.Unmarshal([]byte(content), &out) == nil {
+		s = out.Summary
+	} else if line, _, _ := strings.Cut(strings.TrimSpace(content), "\n"); line != "" {
+		s = strings.TrimPrefix(line, "Summary:")
+	}
+	s = strings.Trim(strings.TrimSpace(s), "\"'`")
+	return strings.TrimSpace(strings.TrimSuffix(s, "."))
 }
