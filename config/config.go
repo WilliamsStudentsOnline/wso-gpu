@@ -17,6 +17,9 @@ type Config struct {
 	Host string `yaml:"host"`
 	Port int    `yaml:"port"`
 
+	TLSCertFile string `yaml:"tls_cert_file"`
+	TLSKeyFile  string `yaml:"tls_key_file"`
+
 	SecretsFile string   `yaml:"secrets_file"`
 	Secrets     *Secrets `yaml:"-"`
 
@@ -30,6 +33,8 @@ type Config struct {
 }
 
 func (c *Config) IsDevelopment() bool { return c.Env == "development" }
+
+func (c *Config) TLS() bool { return c.TLSCertFile != "" && c.TLSKeyFile != "" }
 
 func (c *Config) Addr() string { return fmt.Sprintf("%s:%d", c.Host, c.Port) }
 
@@ -65,6 +70,12 @@ func LoadConfig(path string) (*Config, error) {
 	cfg.Secrets = secrets
 	if !cfg.IsDevelopment() && cfg.Secrets.Token == "" {
 		return nil, errors.New("token is required outside development")
+	}
+	if (cfg.TLSCertFile == "") != (cfg.TLSKeyFile == "") {
+		return nil, errors.New("set both tls_cert_file and tls_key_file, or neither")
+	}
+	if !cfg.IsDevelopment() && !cfg.TLS() {
+		return nil, errors.New("tls is required outside development")
 	}
 	if _, err := cfg.Prefixes(); err != nil {
 		return nil, err

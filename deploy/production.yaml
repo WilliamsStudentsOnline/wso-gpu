@@ -1,6 +1,8 @@
 env: production
 host: 0.0.0.0
 port: 8090
+tls_cert_file: /etc/wso-gpu/tls.crt
+tls_key_file: /etc/wso-gpu/tls.key
 secrets_file: /etc/wso-gpu/secrets.yaml
 # wso.williams.edu, wso-dev.williams.edu
 allowed_ips:

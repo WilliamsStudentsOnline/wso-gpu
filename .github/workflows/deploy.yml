@@ -31,4 +31,4 @@ jobs:
           install -m 644 deploy/production.yaml /opt/wso-gpu/production.yaml
           sudo systemctl restart wso-gpu
       - name: Health check
-        run: curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:8090/health
+        run: curl -fsS --retry 10 --retry-delay 2 --retry-all-errors --cacert /etc/wso-gpu/tls.crt --resolve sykia.cs.williams.edu:8090:127.0.0.1 https://sykia.cs.williams.edu:8090/health
